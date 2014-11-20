@@ -1,10 +1,11 @@
 # Modulator
-____
+
 
 ## Contept
-____
+
 Modulator was created to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
 
+___
 ### Config
 
 First of all, the config process is absolutly optional.  
@@ -28,6 +29,7 @@ The module provide 2 main Objects :
     Modulator.Resource
     Modulator.Route
 
+___
 ### Resources
 
 A `Resource` is a class permitting to retrive and save a model from a DB.
@@ -71,6 +73,8 @@ The `Deserialize` method allow to get an instance of a given `Resource`.
 Never use `new` operator directly on a `Resource`, else you might bypass the relationning system.  
 `Deserialize` method used to make pre-processing work (like fetching related models) before instantiation.
 
+#### Instance methods
+
 A player instance has some methods :
 
     player.Save(done)
@@ -87,5 +91,33 @@ A player instance has some methods :
         By default, it calls Serialize().
         Generaly used to get what to send to client.
 
+____
+### Overriding and Inheritance
 
+You can inherit from a `Resource` to override or enhance its default behaviour, or to make a complex class inheritance system built on `Resource`
+
+#### Override default behaviour
+In CoffeeScript its pretty easy:
+
+    class PlayerResource extends Modulator.Resource 'player'
+      # Here we override the constructor to attach a weapon resource
+      # Never forget to call super(blob), or the instance will never be populated by DB fields
+      constructor: (blob, @weapon) ->
+        super blob
+      
+      # We create a new instance method
+      LevelUp: (done) ->
+        @level++
+        @Save done
+      
+      # Here we override the Deserialize class method, to fetch the attached WeaponResource
+      @Deserialize: (blob, done) ->
+        if !(blob.id?)        # If the resource isnt deserialized from db, don't fetch attached resource
+          return super blob, done
+
+          WeaponResource.FetchByUserId blob.id, (err, weapon) =>
+            res = @
+            done(null, new res(blob, weapon))
+    
+#### Complex inheritance system
 
