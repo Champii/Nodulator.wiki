@@ -36,7 +36,7 @@ A `Resource` is a class permitting to retrive and save a model from a DB.
 
 Here is an exemple of creating a `Resource`
 
-    PlayerResource = Modulator.Resource 'PlayerResource'
+    PlayerResource = Modulator.Resource 'player'
     PlayerResource.Init()
     # /!\ Never forget to call Init() /!\ #
 
