@@ -127,7 +127,7 @@ Given the last exemple, here is a class that inherits from `UnitResource`
     class PlayerResource extends UnitResource.Extend 'player'
       
       SpecialBehaviour: (args, done) ->
-        done(args);
+        [...]
 
     PlayerResource.Init();
 
@@ -138,7 +138,7 @@ You can also define abstract class, to avoid corresponding model to be created/i
       
     UnitResource.Init();
 
-Of course, abstract class are only designed to be inherited.
+Of course, abstract class are only designed to be inherited. (Please note that they can't have Route attached)
 
 ___
 ### Routes
@@ -149,5 +149,31 @@ Modulator provides a `Route` object, to be attached to a `Resource` object in or
 
     class UnitResource extends Modulator.Resource 'unit', Modulator.Route
 
-There is no need of `Init()` here.
+There is no need of `Init()` here.   
+Default `Modulator.Route` do nothing.   
+You have to inherit from it to describe routes :
 
+    class UnitRoute extends Modulator.Route
+      Config: ->
+        super()
+        @Add 'get', '/:id', (req, res) =>
+          # The @resource field points to attached Resource
+          @resource.Fetch req.params.id, (err, unit) ->
+            return res.status(500).send err if err?
+
+            res.status(200).send unit.ToJSON()
+
+        @Add 'post', (req, res) ->
+          res.status(200).end();
+
+This `Route`, attached to a `Resource`, add 2 endPoints :
+    
+    GET  => /api/1/units/:id
+    POST => /api/1/units
+
+Each `Route` have to implement a `Config()` method, calling `super()` and defining routes thanks to `@Add()` call.   
+Here is the `@Add()` call definition :
+    
+    Modulator.Route.Add verb, [endPoint = '/'], [middleware, [middleware, ...]], callback
+
+   
