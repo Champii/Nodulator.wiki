@@ -1,9 +1,9 @@
 # Modulator
 
 
-## Contept
+## Concept
 
-Modulator was created to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
+Modulator was designed to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
 
 ___
 ### Config
@@ -99,7 +99,7 @@ You can inherit from a `Resource` to override or enhance its default behaviour, 
 #### Override default behaviour
 In CoffeeScript its pretty easy:
 
-    class PlayerResource extends Modulator.Resource 'player'
+    class UnitResource extends Modulator.Resource 'unit'
       # Here we override the constructor to attach a weapon resource
       # Never forget to call super(blob), or the instance will never be populated by DB fields
       constructor: (blob, @weapon) ->
@@ -118,6 +118,36 @@ In CoffeeScript its pretty easy:
           WeaponResource.FetchByUserId blob.id, (err, weapon) =>
             res = @
             done(null, new res(blob, weapon))
-    
+
+      UnitResource.Init()
 #### Complex inheritance system
+
+Given the last exemple, here is a class that inherits from `UnitResource`
+
+    class PlayerResource extends UnitResource.Extend 'player'
+      
+      SpecialBehaviour: (args, done) ->
+        done(args);
+
+    PlayerResource.Init();
+
+
+You can also define abstract class, to avoid corresponding model to be created/initialized :
+
+    class UnitResource extends Modulator.Resource 'unit', {abstract: true}
+      
+    UnitResource.Init();
+
+Of course, abstract class are only designed to be inherited.
+
+___
+### Routes
+
+#### Route Object
+
+Modulator provides a `Route` object, to be attached to a `Resource` object in order to describe routing process.
+
+    class UnitResource extends Modulator.Resource 'unit', Modulator.Route
+
+There is no need of `Init()` here.
 
