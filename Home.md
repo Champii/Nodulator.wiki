@@ -15,6 +15,8 @@ ___
 
 ___
 ## Jump To
+- [Installation](#installation)
+- [Project Generation](#project-generation)
 - [Config](#config)
 - [Resource](#resources)
   - [Class methods](#class-methods)
@@ -31,6 +33,40 @@ ___
 - [DOC (Deprecated)](#doc)
 - [TODO](#todo)
 
+___
+### Installation 
+
+Just run :
+    npm install nodulator
+
+After you can require `Nodulator` as a module :
+
+```coffeescript
+    Nodulator = require 'nodulator'
+```
+
+___
+### Project Generation
+(BETA Feature)
+USE IT IN AN EMPTY FOLDER
+
+You can use `coffee ./node_modules/nodulator/scripts/index.coffee init`    
+It creates the following structure :
+```
+main.coffee
+package.json
+settings/
+server/
+├── index.coffee
+├── processors/
+│   └── index.coffee
+├── resources/
+│   ├── index.coffee
+└── sockets/
+    └── index.coffee
+```
+
+You can immediatly start to write resources in server/resources
 ___
 ### Config
 
@@ -265,8 +301,8 @@ And you can override existing route by providing same association verb + url. Ex
 ___
 ##Auth
 
-  Authentication is based on Passport    
-  You can assign a Ressource as AccountResource :    
+Authentication is based on Passport    
+You can assign a Ressource as AccountResource :    
 
 ```coffeescript
     config = 
@@ -275,9 +311,9 @@ ___
     class PlayerResource extends Nodulator.Resource 'player', config
 ```
 
-  Defaults fields are 'username' and 'password'
+Defaults fields are 'username' and 'password'
 
-  You can change them (optional) :
+You can change them (optional) :
 
 ```coffeescript
     config = 
@@ -290,7 +326,7 @@ ___
 ```
 
 
-  It creates a custom method from usernameField
+It creates a custom method from usernameField
 
     *FetchByUsername(username, done)
 
@@ -300,21 +336,21 @@ ___
 
     * Class methods
 
-  It defines 2 routes :
+It defines 2 routes :
 
     POST    /api/1/players/login
     POST    /api/1/players/logout
 
-  It setup session system, and thanks to Passport,    
-  It fills req.user variable to handle public/authenticated routes
+It setup session system, and thanks to Passport,    
+It fills req.user variable to handle public/authenticated routes
 
 You have to `extend` yourself the `post` default route (for exemple) of your resource to use it as a signup route.
 
 #Restriction#
 
-  USER:
+USER:
 
-  You can restrict access to a resource :
+You can restrict access to a resource :
 
 ```coffeescript
     config =
@@ -324,15 +360,15 @@ You have to `extend` yourself the `post` default route (for exemple) of your res
     class PlayerResource extends Nodulator.Resource 'player', config
 ```
 
-  This code create a APlayer resource that is an account,   
-  and only player itself can access to its resource (GET, PUT and DELETE on own /api/1/players/:id)   
+This code create a APlayer resource that is an account,   
+and only player itself can access to its resource (GET, PUT and DELETE on own /api/1/players/:id)   
 
-  POST and GET-without-id are still accessible for anyone (you can override them)
-  /!\ 'user' keyword must only be used on account resource
+POST and GET-without-id are still accessible for anyone (you can override them)
+/!\ 'user' keyword must only be used on account resource
 
-  AUTH:
+AUTH:
 
-  You can restrict access to a resource for authenticated users only :
+You can restrict access to a resource for authenticated users only :
 
 ```coffeescript
     PlayerResource = Nodulator.Resource 'player',
@@ -340,12 +376,12 @@ You have to `extend` yourself the `post` default route (for exemple) of your res
 ```
 
 
-  This code create a ATest resource that can only be accessed by auth users
+This code create a ATest resource that can only be accessed by auth users
 
 
-  OBJECT:
+OBJECT:
 
-  You can restrict access to a resource for users that have particular property set :
+You can restrict access to a resource for users that have particular property set :
 
 ```coffeescript
     PlayerResource = Nodulator.Resource 'player',
@@ -354,7 +390,7 @@ You have to `extend` yourself the `post` default route (for exemple) of your res
         x: 'test'
 ```
 
-  It will deny access to whole resource for any users that don't have theses properties set
+It will deny access to whole resource for any users that don't have theses properties set
 
 It's not possible anymore to put a certain rule on a certain route. Theses rules apply to the whole resource.
 
