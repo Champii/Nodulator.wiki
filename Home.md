@@ -5,6 +5,24 @@
 
 Nodulator is designed to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
 
+## Jump To
+
+- [Config](#config)
+- [Resource](#resources)
+  - [Class methods](#class-methods)
+  - [Instance methods](#instance-methods)
+- [Overriding and Inheritance](#overriding-and-inheritance)
+  - [Override default behaviour](#override-default-behaviour)
+  - [Complex inheritance system](#complex-inheritance-system)
+- [Route](#routes)
+  - [Route Object](#route-object)
+  - [DefaultRoute](#default-route-object)
+  - [Route Inheritance](#route-inheritance)
+- [Auth](#auth)
+- [Restriction](#restriction)
+- [DOC (Deprecated)](#doc)
+- [TODO](#todo)
+
 ___
 ### Config
 
@@ -14,7 +32,7 @@ If you don't give Nodulator a config, it will assume you want to use SqlMem DB s
 If you prefere to use a persistant system, here is the procedure :
 
 ```coffeescript
-    Nodulator = require 'Nodulator'
+    Nodulator = require 'nodulator'
     
     Nodulator.Config
       dbType: 'Mongo'       # You can select 'SqlMem' to use inRAM Document (no persistant data, used    to test) or 'Mongo' or 'Mysql'
@@ -321,21 +339,10 @@ ___
 
   It will deny access to whole resource for any users that don't have theses properties set
 
+It's not possible anymore to put a certain rule on a certain route. Theses rules apply to the whole resource.
 
-
-  AND ALSO:
-
-  When adding new route, you can also give a restrict object (optional, by default it use the config object passed to the resource)
-
-    ATest.Route 'get', '/test', restrict: 'auth', done
-
-    or
-
-    ATest.Route 'put', '/:id/test', restrict: {group: 1}, done
-
-    To override default resource config, give {restrict: false}
-
-## DOC (DEPRECATED)
+## DOC
+ (DEPRECATED)
 
   Nodulator
 
@@ -398,7 +405,7 @@ ___
       Call @Serialize() by default, but can be overrided
 
 
-## ToDo (TODO :p)
+## ToDo
 
   By order of priority
 
