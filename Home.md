@@ -202,4 +202,209 @@ Here is the `@Add()` call definition :
    
 #### Default Route Object
 
-Nodulator provides 
+Nodulator provides also a standard route system for lazy : `Nodulator.Route.DefaultRoute`.    
+It setup 5 routes (exemple when attached to a PlayerResource) : 
+
+    GET     /api/1/players       => List
+    GET     /api/1/players/:id   => Get One
+    POST    /api/1/players       => Create
+    PUT     /api/1/players/:id   => Update
+    DELETE  /api/1/players/:id   => Delete
+
+#### Route Inheritance
+
+You can inherit from any route object :
+
+```coffeescript
+    class TestRoute extends Nodulator.Route.DefaultRoute
+```
+And you can override existing route by providing same association verb + url. Exemple :
+
+```coffeescript
+    class TestRoute extends Nodulator.Route.DefaultRoute
+      Config: ->
+        super()
+
+        # Here we override the default Get from Id
+        @Add 'get', '/:id', (req, res) =>
+          [...]
+```
+___
+##Auth
+
+  Authentication is based on Passport    
+  You can assign a Ressource as AccountResource :    
+
+```coffeescript
+    APlayer = Nodulator.Resource 'player',
+      account: true
+```
+
+  Defaults fields are 'username' and 'password'
+
+  You can change them (optional) :
+
+```coffeescript
+    APlayer = Nodulator.Resource 'player',
+      account:
+        fields:
+          usernameField: "login"
+          passwordField: "pass"
+```
+
+
+  It creates a custom method from usernameField
+
+    *FetchByUsername(username, done)
+
+      or if customized
+
+    *FetchByLogin(login, done)
+
+    * Class methods
+
+  It defines 2 routes :
+
+    POST    /api/1/players/login
+    POST    /api/1/players/logout
+
+  It setup session system, and thanks to Passport,
+
+  it fills req.user variable to handle public/authenticated routes
+
+#Restriction#
+
+  USER:
+
+  You can restrict access to a resource :
+
+```coffeescript
+    APlayer = Nodulator.Resource 'player',
+      account: true
+      restricted: 'user' #Can be 'user', 'auth', or an object
+```
+
+
+  This code create a APlayer resource that is an account,
+
+  and only player itself can access to its resource (GET, PUT and DELETE on own /api/1/players/:id)
+
+  POST and GET-without-id are still accessible for anyone (you can override them)
+
+  /!\ 'user' keyword must only be used on account resource
+
+
+  AUTH:
+
+  You can restrict access to a resource for authenticated users only :
+
+```coffeescript
+    ATest = Nodulator.Resource 'test',
+      restricted: 'auth'
+```
+
+
+  This code create a ATest resource that can only be accessed by auth users
+
+
+  OBJECT:
+
+  You can restrict access to a resource for users that have particular property set :
+
+```coffeescript
+    ATest = Nodulator.Resource 'test',
+      restricted:
+        group: 1
+        x: 'test'
+```
+
+
+  It will deny access to whole resource for any users that don't have theses properties set
+
+
+
+  AND ALSO:
+
+  When adding new route, you can also give a restrict object (optional, by default it use the config object passed to the resource)
+
+    ATest.Route 'get', '/test', restrict: 'auth', done
+
+    or
+
+    ATest.Route 'put', '/:id/test', restrict: {group: 1}, done
+
+    To override default resource config, give {restrict: false}
+
+## DOC (DEPRECATED)
+
+  Nodulator
+
+    Nodulator.Resource(resourceName, [config])
+
+      Create the resource Class to be extended (if necessary)
+
+    Nodulator.Config(config)
+
+      Change config
+
+    Nodulator.app
+
+      The express main app object
+
+  Resource
+
+  (Uppercase for Class, lowercase for instance)
+
+    Resource.Route(type, url, [restricted], done)
+
+      Create a route.
+
+      'type' can be 'all', 'get', 'post', 'put' and 'delete'
+      'url' will be concatenated with '/api/{VERSION}/{RESOURCE_NAME}'
+      'restricted' is optional and defines if user must be restricted to see
+      'done' is the express app callback: (req, res, next) ->
+
+    Resource.Fetch(id, done)
+
+      Take an id and return it from the DB in done callback: (err, resource) ->
+
+    Resource.List(done)
+
+      Return every records in DB for this resource and give them to done: (err, resources) ->
+
+    Resource.Deserialize(blob, done)
+
+      Method that take the blob returned from DB to make a new instance
+
+    resource.Save(done)
+
+      Save the instance in DB
+
+      If the resource doesn't exists, it create and give it an id
+      It return to done the current instance
+
+    resource.Delete(done)
+
+      Delete the record in DB, and return affected rows in done
+
+    resource.Serialize()
+
+      Return every properties that aren't functions or objects or are undefined
+      This method is used to get what must be saved in DB
+
+    resource.ToJSON()
+
+      This method is used to get what must be send to client
+      Call @Serialize() by default, but can be overrided
+
+
+## ToDo (TODO :p)
+
+  By order of priority
+
+    Error management
+    Better++ routing system (Auto add on custom method ?)
+    General architecture and file generation
+    Advanced Auth (Social + custom)
+    Basic view system
+    Relational models
