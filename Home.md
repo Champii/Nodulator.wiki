@@ -1,21 +1,22 @@
-# Modulator
+# Nodulator
 
 
 ## Concept
 
-Modulator was designed to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
+Nodulator is designed to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
 
 ___
 ### Config
 
 First of all, the config process is absolutly optional.  
-If you don't give Modulator a config, it will assume you want to use SqlMem DB system, with no persistance at all. Usefull for heavy tests periods.
+If you don't give Nodulator a config, it will assume you want to use SqlMem DB system, with no persistance at all. Usefull for heavy tests periods.
 
 If you prefere to use a persistant system, here is the procedure :
 
-    Modulator = require 'Modulator'
+```coffeescript
+    Nodulator = require 'Nodulator'
     
-    Modulator.Config
+    Nodulator.Config
       dbType: 'Mongo'       # You can select 'SqlMem' to use inRAM Document (no persistant data, used    to test) or 'Mongo' or 'Mysql'
       dbAuth:
         host: 'localhost'
@@ -23,11 +24,14 @@ If you prefere to use a persistant system, here is the procedure :
         port: 27017       # Can be ignored, default values taken
         user: 'test'      # For Mongo and SqlMem, these fields are optionals
         pass: 'test'      #
+```
 
 The module provide 2 main Objects :
 
-    Modulator.Resource
-    Modulator.Route
+```coffeescript
+    Nodulator.Resource
+    Nodulator.Route
+```
 
 ___
 ### Resources
@@ -36,36 +40,44 @@ A `Resource` is a class permitting to retrive and save a model from a DB.
 
 Here is an exemple of creating a `Resource`
 
-    PlayerResource = Modulator.Resource 'player'
+```coffeescript
+    PlayerResource = Nodulator.Resource 'player'
     PlayerResource.Init()
     # /!\ Never forget to call Init() /!\ #
+```
 
 #### Class methods
 
 Each `Resource` provides some 'Class methods' to manage the specific model in db :
 
+```coffeescript
     PlayerResource.Fetch(id, done)
     PlayerResource.FetchBy(field, value, done)
     PlayerResource.List(id, done)
     PlayerResource.ListBy(field, value, done)
     PlayerResource.Deserialize(blob, done)
+```
 
 The `Fetch` method take an id and return a `PlayerResource` intance to `done` callback :
 
+```coffeescript
     PlayerResource.Fetch 1, (err, player) ->
       return console.error err if err?
 
       [...] # Do something with player
+```
 
 You can also call `FetchBy` method to give a specific field to retrive.  
 It can be unique, or the first occurence in DB will return.
 
 You can list every models from this `Resource` thanks to `List` :
 
+```coffeescript
     PlayerResource.List (err, players) ->
       return console.error err if err?
 
       [...] # players is an array of player instance
+```
 
 Like `Fetch`, you can `ListBy` a specific field.
 
@@ -99,7 +111,8 @@ You can inherit from a `Resource` to override or enhance its default behaviour, 
 #### Override default behaviour
 In CoffeeScript its pretty easy:
 
-    class UnitResource extends Modulator.Resource 'unit'
+```coffeescript
+    class UnitResource extends Nodulator.Resource 'unit'
       # Here we override the constructor to attach a weapon resource
       # Never forget to call super(blob), or the instance will never be populated by DB fields
       constructor: (blob, @weapon) ->
@@ -120,23 +133,28 @@ In CoffeeScript its pretty easy:
             done(null, new res(blob, weapon))
 
       UnitResource.Init()
+```
+
 #### Complex inheritance system
 
 Given the last exemple, here is a class that inherits from `UnitResource`
 
+```coffeescript
     class PlayerResource extends UnitResource.Extend 'player'
       
       SpecialBehaviour: (args, done) ->
         [...]
 
     PlayerResource.Init();
-
+```
 
 You can also define abstract class, to avoid corresponding model to be created/initialized :
 
-    class UnitResource extends Modulator.Resource 'unit', {abstract: true}
+```coffeescript
+    class UnitResource extends Nodulator.Resource 'unit', {abstract: true}
       
     UnitResource.Init();
+```
 
 Of course, abstract class are only designed to be inherited. (Please note that they can't have Route attached)
 
@@ -145,15 +163,18 @@ ___
 
 #### Route Object
 
-Modulator provides a `Route` object, to be attached to a `Resource` object in order to describe routing process.
+Nodulator provides a `Route` object, to be attached to a `Resource` object in order to describe routing process.
 
-    class UnitResource extends Modulator.Resource 'unit', Modulator.Route
+```coffeescript
+    class UnitResource extends Nodulator.Resource 'unit', Nodulator.Route
+```
 
 There is no need of `Init()` here.   
-Default `Modulator.Route` do nothing.   
+Default `Nodulator.Route` do nothing.   
 You have to inherit from it to describe routes :
 
-    class UnitRoute extends Modulator.Route
+```coffeescript
+    class UnitRoute extends Nodulator.Route
       Config: ->
         super()
         @Add 'get', '/:id', (req, res) =>
@@ -165,6 +186,7 @@ You have to inherit from it to describe routes :
 
         @Add 'post', (req, res) ->
           res.status(200).end();
+```
 
 This `Route`, attached to a `Resource`, add 2 endPoints :
     
@@ -173,7 +195,8 @@ This `Route`, attached to a `Resource`, add 2 endPoints :
 
 Each `Route` have to implement a `Config()` method, calling `super()` and defining routes thanks to `@Add()` call.   
 Here is the `@Add()` call definition :
-    
-    Modulator.Route.Add verb, [endPoint = '/'], [middleware, [middleware, ...]], callback
 
+```coffeescript    
+    Nodulator.Route.Add verb, [endPoint = '/'], [middleware, [middleware, ...]], callback
+```
    
