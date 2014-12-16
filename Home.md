@@ -200,3 +200,6 @@ Here is the `@Add()` call definition :
     Nodulator.Route.Add verb, [endPoint = '/'], [middleware, [middleware, ...]], callback
 ```
    
+#### Default Route Object
+
+Nodulator provides 
