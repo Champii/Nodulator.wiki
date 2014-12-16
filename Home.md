@@ -5,8 +5,16 @@
 
 Nodulator is designed to make it more easy to create highly modulable REST APIs, with integrated ORM (database agnostic) in CoffeeScript.
 
-## Jump To
 
+Open [exemple.coffee](https://github.com/Champii/Nodulator/blob/master/exemple.coffee) to see a full working exemple
+
+___
+### Compatible modules
+- [Nodulator-Assets](https://github.com/Champii/Nodulator-Assets): Automatic assets management and inclusion
+- [Nodulator-Angular](https://github.com/Champii/Nodulator-Angular): Angular class set, add inheritance systeme and default behaviour.
+
+___
+## Jump To
 - [Config](#config)
 - [Resource](#resources)
   - [Class methods](#class-methods)
@@ -60,8 +68,15 @@ Here is an exemple of creating a `Resource`
 
 ```coffeescript
     PlayerResource = Nodulator.Resource 'player'
+
     PlayerResource.Init()
     # /!\ Never forget to call Init() /!\ #
+```
+
+You can pass several params to `Modulator.Resource` : 
+
+```coffeescript
+    Modulator.Resource name [, Route] [, config]
 ```
 
 #### Class methods
@@ -254,8 +269,10 @@ ___
   You can assign a Ressource as AccountResource :    
 
 ```coffeescript
-    APlayer = Nodulator.Resource 'player',
+    config = 
       account: true
+
+    class PlayerResource extends Nodulator.Resource 'player', config
 ```
 
   Defaults fields are 'username' and 'password'
@@ -263,11 +280,13 @@ ___
   You can change them (optional) :
 
 ```coffeescript
-    APlayer = Nodulator.Resource 'player',
+    config = 
       account:
         fields:
           usernameField: "login"
           passwordField: "pass"
+
+    class PlayerManager extends Nodulator.Resource 'player', config
 ```
 
 
@@ -286,9 +305,10 @@ ___
     POST    /api/1/players/login
     POST    /api/1/players/logout
 
-  It setup session system, and thanks to Passport,
+  It setup session system, and thanks to Passport,    
+  It fills req.user variable to handle public/authenticated routes
 
-  it fills req.user variable to handle public/authenticated routes
+You have to `extend` yourself the `post` default route (for exemple) of your resource to use it as a signup route.
 
 #Restriction#
 
@@ -297,27 +317,25 @@ ___
   You can restrict access to a resource :
 
 ```coffeescript
-    APlayer = Nodulator.Resource 'player',
+    config =
       account: true
       restricted: 'user' #Can be 'user', 'auth', or an object
+
+    class PlayerResource extends Nodulator.Resource 'player', config
 ```
 
-
-  This code create a APlayer resource that is an account,
-
-  and only player itself can access to its resource (GET, PUT and DELETE on own /api/1/players/:id)
+  This code create a APlayer resource that is an account,   
+  and only player itself can access to its resource (GET, PUT and DELETE on own /api/1/players/:id)   
 
   POST and GET-without-id are still accessible for anyone (you can override them)
-
   /!\ 'user' keyword must only be used on account resource
-
 
   AUTH:
 
   You can restrict access to a resource for authenticated users only :
 
 ```coffeescript
-    ATest = Nodulator.Resource 'test',
+    PlayerResource = Nodulator.Resource 'player',
       restricted: 'auth'
 ```
 
@@ -330,17 +348,17 @@ ___
   You can restrict access to a resource for users that have particular property set :
 
 ```coffeescript
-    ATest = Nodulator.Resource 'test',
+    PlayerResource = Nodulator.Resource 'player',
       restricted:
         group: 1
         x: 'test'
 ```
 
-
   It will deny access to whole resource for any users that don't have theses properties set
 
 It's not possible anymore to put a certain rule on a certain route. Theses rules apply to the whole resource.
 
+___
 ## DOC
  (DEPRECATED)
 
